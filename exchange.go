@@ -196,6 +196,15 @@ func exchangeCommand(ctx context.Context, card Card, command Command, options ex
 		if len(data) > options.maxResponseSize-len(response.Data) {
 			return Response{}, ErrResponseTooLarge
 		}
+
+		if len(response.Data) == 0 && slices.Contains(options.moreDataSW1, response.Status.SW1()) {
+			return Response{}, fmt.Errorf(
+				"%w: GET RESPONSE returned no data with SW=%s",
+				ErrInvalidResponse,
+				response.Status,
+			)
+		}
+
 		data = append(data, response.Data...)
 	}
 

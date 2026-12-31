@@ -194,6 +194,22 @@ func TestExchangeChecksContextBeforeGetResponse(t *testing.T) {
 	}
 }
 
+func TestExchangeRejectsEmptyGetResponse(t *testing.T) {
+	card := &fakeCard{t: t, exchanges: []exchange{
+		{command: []byte{0x00, 0xa4, 0x00, 0x00}, response: []byte{0x61, 0x10}},
+		{command: []byte{0x00, 0xc0, 0x00, 0x00, 0x10}, response: []byte{0x61, 0x10}},
+	}}
+
+	_, err := Exchange(t.Context(), card, Command{INS: 0xa4})
+
+	if !errors.Is(err, ErrInvalidResponse) {
+		t.Fatalf("Exchange error = %v, want ErrInvalidResponse", err)
+	}
+	if len(card.exchanges) != 0 {
+		t.Errorf("%d exchanges remain", len(card.exchanges))
+	}
+}
+
 func TestExchangeRejectsOversizedResponse(t *testing.T) {
 	card := &fakeCard{t: t, exchanges: []exchange{{
 		command:  []byte{0x00, 0xca, 0x00, 0x00},
